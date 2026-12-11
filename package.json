@@ -1,0 +1,11 @@
+{
+  "name": "parola-e-studio",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "node -e \"const http=require('http'),fs=require('fs');const p=Number(process.env.PORT||3000);http.createServer((q,r)=>{if(q.url==='/favicon.ico'){r.writeHead(204);return r.end();}r.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});fs.createReadStream('index.html').pipe(r);}).listen(p,'0.0.0.0',()=>console.log('Preview server on http://0.0.0.0:'+p));\"",
+    "start": "node -e \"const http=require('http'),fs=require('fs');const p=Number(process.env.PORT||3000);http.createServer((q,r)=>{if(q.url==='/favicon.ico'){r.writeHead(204);return r.end();}r.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});fs.createReadStream('index.html').pipe(r);}).listen(p,'0.0.0.0',()=>console.log('Server on http://0.0.0.0:'+p));\"",
+    "build": "node -e \"const fs=require('fs');fs.mkdirSync('dist',{recursive:true});fs.copyFileSync('index.html','dist/index.html');console.log('Built dist/index.html');\"",
+    "lint": "node -e \"const fs=require('fs'),vm=require('vm');const h=fs.readFileSync('index.html','utf8');for(const m of h.matchAll(/<script\\\\b[^>]*>([\\\\s\\\\S]*?)<\\\\/script>/gi)){if(m[1].trim())new vm.Script(m[1]);}console.log('index.html syntax OK');\""
+  }
+}
