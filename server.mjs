@@ -4,8 +4,10 @@ import path from "node:path";
 
 const PORT = Number(process.env.PORT || 3000);
 const ROOT_DIR = process.cwd();
-const ASSETS_DIR = path.resolve(ROOT_DIR, "src", "assets");
-const DIST_ASSETS_DIR = path.resolve(ROOT_DIR, "dist", "src", "assets");
+const SRC_ASSETS_DIR = path.resolve(ROOT_DIR, "src", "assets");
+const DIST_SRC_ASSETS_DIR = path.resolve(ROOT_DIR, "dist", "src", "assets");
+const PUBLIC_ASSETS_DIR = path.resolve(ROOT_DIR, "public", "assets");
+const DIST_PUBLIC_ASSETS_DIR = path.resolve(ROOT_DIR, "dist", "public", "assets");
 
 const MIME_TYPES = {
   ".jpg": "image/jpeg",
@@ -19,10 +21,19 @@ const MIME_TYPES = {
 };
 
 function resolveAssetFile(urlPath) {
-  if (!urlPath.startsWith("/src/assets/")) return null;
-  const rel = decodeURIComponent(urlPath.slice("/src/assets/".length));
+  let rel = "";
+  let baseDirs = [];
+  if (urlPath.startsWith("/src/assets/")) {
+    rel = decodeURIComponent(urlPath.slice("/src/assets/".length));
+    baseDirs = [SRC_ASSETS_DIR, DIST_SRC_ASSETS_DIR];
+  } else if (urlPath.startsWith("/assets/")) {
+    rel = decodeURIComponent(urlPath.slice("/assets/".length));
+    baseDirs = [PUBLIC_ASSETS_DIR, DIST_PUBLIC_ASSETS_DIR];
+  } else {
+    return null;
+  }
   if (!rel || rel.includes("..")) return null;
-  for (const baseDir of [ASSETS_DIR, DIST_ASSETS_DIR]) {
+  for (const baseDir of baseDirs) {
     const candidate = path.resolve(baseDir, rel);
     if (!candidate.startsWith(baseDir + path.sep)) continue;
     try {
@@ -40,7 +51,7 @@ const server = http.createServer((req, res) => {
     return res.end();
   }
 
-  if (reqUrl.startsWith("/src/assets/")) {
+  if (reqUrl.startsWith("/src/assets/") || reqUrl.startsWith("/assets/")) {
     const filePath = resolveAssetFile(reqUrl);
     if (!filePath) {
       res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
